@@ -106,18 +106,21 @@ async def astreaming_graph(graph_input, thread):
     ):  
         if mode == "messages":
             msg, metadata = chunk
+            content = msg.content
+            if not content and getattr(msg, 'tool_calls', None):
+                content = json.dumps(msg.tool_calls[0].get("args", {}))
             if metadata["tags"] == ["query_writer"]:
-                yield json.dumps({"content": msg.content, "type": "query_writer"})
+                yield json.dumps({"content": content, "type": "query_writer"})
             if metadata["tags"] == ["report_planner"]:
-                yield json.dumps({"content": msg.content, "type": "report_planner"})
+                yield json.dumps({"content": content, "type": "report_planner"})
             if metadata["tags"] == ["query_generator"]:
-                yield json.dumps({"content": msg.content, "type": "query_generator"})
+                yield json.dumps({"content": content, "type": "query_generator"})
             if metadata["tags"] == ["writer"]:
-                yield json.dumps({"content": msg.content, "type": "writer"})
+                yield json.dumps({"content": content, "type": "writer"})
             if metadata["tags"] == ["section_grader"]:
-                yield json.dumps({"content": msg.content, "type": "section_grader"})
+                yield json.dumps({"content": content, "type": "section_grader"})
             if metadata["tags"] == ["final_section_writer"]:
-                yield json.dumps({"content": msg.content, "type": "final_section_writer"})
+                yield json.dumps({"content": content, "type": "final_section_writer"})
         if mode == "updates":
             if "__interrupt__" in chunk:
                 yield json.dumps({"content": chunk["__interrupt__"][0].value, "type": "interrupt"})
